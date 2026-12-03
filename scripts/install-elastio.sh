@@ -212,7 +212,7 @@ usage()
     echo
     echo "  -u | --uninstall      : Uninstall all Elastio packages."
     echo
-    echo "  -b | --branch         : Use non-default unstable channel of Elastio packages. It's equal to the branch name. For developer use only!"
+    echo "  -b | --branch         : Use non-default channel of Elastio packages, such as 'release-candidate' or 'release-X.Y' of a release line 'X.Y'. Uninstall first to switch the channel of a host."
     echo
     echo "  -h | --help           : Show this usage help."
 }
@@ -244,12 +244,12 @@ set -e
 
 [ -z "$branch" ] && branch=$default_branch
 
+# The public channels are in the production repo. A release line `X.Y` has the
+# channels `release-candidate-X.Y` and `release-X.Y`.
 repo_host="repo.elastio.us"
-case "$branch" in
-    "nightly"|"release-candidate"|"release")
-        repo_host="repo.elastio.com"
-        ;;
-esac
+if [[ "$branch" =~ ^(nightly|(release-candidate|release)(-[0-9]+\.[0-9]+)?)$ ]]; then
+    repo_host="repo.elastio.com"
+fi
 
 repo_url="https://$repo_host/$branch/linux"
 
